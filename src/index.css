@@ -21,3 +21,71 @@ code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
     monospace;
 }
+
+/* ── Mobile (< 768px) ───────────────────────────────────── */
+@media (max-width: 767px) {
+
+  /* Container: menos padding lateral */
+  .container-fluid.py-4 {
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+  }
+
+  /* Logo panel: permite quebra de linha e reduz padding */
+  .logo-panel {
+    flex-wrap: wrap !important;
+    gap: 12px !important;
+    padding: 12px 16px !important;
+  }
+  .logo-panel img {
+    max-height: 48px !important;
+  }
+
+  /* Metric cards: fonte menor e padding reduzido */
+  .metric-cards h2 {
+    font-size: 1.8rem !important;
+  }
+  .metric-cards .card-body {
+    padding: 12px !important;
+  }
+  .metric-cards .rounded-circle {
+    padding: 10px !important;
+  }
+
+  /* Gráficos: altura reduzida no mobile */
+  .chart-container {
+    height: 220px !important;
+  }
+
+  /* Tabela Check-ins por Ativação por Dia */
+  .tabela-ativacoes th,
+  .tabela-ativacoes td {
+    min-width: 70px !important;
+    font-size: 0.75rem !important;
+    padding: 6px 4px !important;
+  }
+  .tabela-ativacoes th:first-child,
+  .tabela-ativacoes td:first-child {
+    min-width: 110px !important;
+  }
+
+  /* Botão de filtros fixo */
+  .filtros-btn-wrapper {
+    top: 10px !important;
+    right: 10px !important;
+  }
+  .filtros-btn-wrapper .btn {
+    font-size: 0.78rem !important;
+    padding: 5px 10px !important;
+  }
+
+  /* Títulos de cards menores */
+  .card-title {
+    font-size: 0.95rem !important;
+  }
+
+  /* Pesquisa: texto aberto com menos altura máxima */
+  .pesquisa-texto-aberto {
+    max-height: 200px !important;
+  }
+}

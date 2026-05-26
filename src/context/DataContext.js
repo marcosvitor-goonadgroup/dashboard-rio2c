@@ -1403,6 +1403,87 @@ export const DataProvider = ({ children }) => {
     };
   }, [getFilteredData]);
 
+  // Análise da pesquisa Rio2C (perguntas 1–8)
+  // ⚠️ Ajustar chaves de lookup após confirmar formato real do pergunta_resposta na API rio2c
+  const getAnalisePesquisaRio2C = useCallback(() => {
+    const filteredData = getFilteredData();
+    if (!filteredData) return null;
+    const pesquisas = filteredData.pesquisa_experiencias?.data || [];
+    if (pesquisas.length === 0) return null;
+
+    const buscarResposta = (pr, chave) => {
+      if (!Array.isArray(pr)) return null;
+      return pr.find(x => x.pergunta?.includes(chave))?.resposta || null;
+    };
+
+    const contarDistribuicao = (chave, opcoes) => {
+      const contagem = Object.fromEntries(opcoes.map(o => [o, 0]));
+      let outros = 0;
+      pesquisas.forEach(p => {
+        const r = buscarResposta(p.pergunta_resposta, chave);
+        if (r && Object.prototype.hasOwnProperty.call(contagem, r)) contagem[r]++;
+        else if (r) outros++;
+      });
+      const total = pesquisas.length;
+      return {
+        total,
+        outros,
+        distribuicao: opcoes.map(opcao => ({
+          label: opcao,
+          quantidade: contagem[opcao],
+          percentual: total > 0 ? parseFloat(((contagem[opcao] / total) * 100).toFixed(1)) : 0,
+        })),
+      };
+    };
+
+    const calcularNota = (chave, escalaMax) => {
+      const dist = {};
+      for (let i = 1; i <= escalaMax; i++) dist[i] = 0;
+      const valores = [];
+      pesquisas.forEach(p => {
+        const r = buscarResposta(p.pergunta_resposta, chave);
+        const match = r?.match(/^(\d+)/);
+        if (match) {
+          const n = parseInt(match[1]);
+          valores.push(n);
+          if (Object.prototype.hasOwnProperty.call(dist, n)) dist[n]++;
+        }
+      });
+      const media = valores.length > 0
+        ? parseFloat((valores.reduce((a, b) => a + b, 0) / valores.length).toFixed(2))
+        : 0;
+      return {
+        media,
+        total: valores.length,
+        distribuicao: Object.entries(dist).map(([nota, qtd]) => ({
+          nota: parseInt(nota),
+          quantidade: qtd,
+          percentual: valores.length > 0 ? parseFloat(((qtd / valores.length) * 100).toFixed(1)) : 0,
+        })),
+      };
+    };
+
+    return {
+      totalRespostas: pesquisas.length,
+      q1: contarDistribuicao('1.', [
+        'Menor de 18 anos', 'Entre 18 e 24 anos', 'Entre 25 e 40 anos', 'Entre 41 e 59 anos', '60 anos ou mais',
+      ]),
+      q2: contarDistribuicao('2.', [
+        'Audiovisual, cinema e broadcasting', 'Música e artes cênicas', 'Games e animações',
+        'Moda', 'Investidor', 'Influenciador', 'Produtor independente', 'Estudante', 'Outro',
+      ]),
+      q3: contarDistribuicao('3.', ['Feminino', 'Masculino', 'Não binário', 'Prefiro não responder', 'Outro']),
+      q4: contarDistribuicao('4.', [
+        'Informações sobre editais, fomento e leis de incentivo (Lei Rouanet, Paulo Gustavo, etc.)',
+        'Experiências interativas', 'Impacto visual do estande', 'Curiosidade/passagem', 'Outro',
+      ]),
+      q5: calcularNota('5.', 5),
+      q6: calcularNota('6.', 5),
+      q7: calcularNota('7.', 10),
+      q8: pesquisas.map(p => buscarResposta(p.pergunta_resposta, '8.')).filter(Boolean),
+    };
+  }, [getFilteredData]);
+
   // Fun��o para limpar todos os filtros
   const clearFilters = useCallback(() => {
     setFilters({});
@@ -1450,6 +1531,7 @@ export const DataProvider = ({ children }) => {
     getDistribuicaoFaixaEtaria,
     getDistribuicaoBase,
     getAnalisePesquisa,
+    getAnalisePesquisaRio2C,
     getCheckinsPortAtivacaoPorDia,
 
     // Funções de navegação entre relações (baseadas em relacoes_app.csv)

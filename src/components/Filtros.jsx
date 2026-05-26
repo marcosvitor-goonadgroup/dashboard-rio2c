@@ -13,7 +13,6 @@ const Filtros = () => {
 
   const [showOffcanvas, setShowOffcanvas] = useState(false);
   const [showDateRangeModal, setShowDateRangeModal] = useState(false);
-  const [temContaBB, setTemContaBB] = useState(filters.temContaBB || '');
   const [faixasEtariasSelecionadas, setFaixasEtariasSelecionadas] = useState(filters.faixasEtarias || []);
   const [dataInicio, setDataInicio] = useState(filters.dataInicio || '');
   const [dataFim, setDataFim] = useState(filters.dataFim || '');
@@ -36,17 +35,15 @@ const Filtros = () => {
   useEffect(() => {
     const newFilters = {};
 
-    if (temContaBB) newFilters.temContaBB = temContaBB;
-    if (faixasEtariasSelecionadas.length > 0) newFilters.faixasEtarias = faixasEtariasSelecionadas;
+if (faixasEtariasSelecionadas.length > 0) newFilters.faixasEtarias = faixasEtariasSelecionadas;
     if (dataInicio) newFilters.dataInicio = dataInicio;
     if (dataFim) newFilters.dataFim = dataFim;
 
     updateFilters(newFilters);
-  }, [temContaBB, faixasEtariasSelecionadas, dataInicio, dataFim, updateFilters]);
+  }, [faixasEtariasSelecionadas, dataInicio, dataFim, updateFilters]);
 
   const handleLimparFiltros = () => {
-    setTemContaBB('');
-    setFaixasEtariasSelecionadas([]);
+setFaixasEtariasSelecionadas([]);
     setDataInicio('');
     setDataFim('');
     clearFilters();
@@ -88,7 +85,7 @@ const Filtros = () => {
     <>
       {/* Botão para abrir Filtros */}
       <div
-        className="d-flex justify-content-end mb-3"
+        className="d-flex justify-content-end mb-3 filtros-btn-wrapper"
         style={{
           position: 'fixed',
           top: '20px',
@@ -121,19 +118,6 @@ const Filtros = () => {
         </Offcanvas.Header>
         <Offcanvas.Body>
           <Form>
-            {/* Filtro de Tem Conta BB */}
-            <Form.Group className="mb-3">
-              <Form.Label>Tem Conta BB</Form.Label>
-              <Form.Select
-                value={temContaBB}
-                onChange={(e) => setTemContaBB(e.target.value)}
-              >
-                <option value="">Todos</option>
-                <option value="true">Sim</option>
-                <option value="false">Não</option>
-              </Form.Select>
-            </Form.Group>
-
             {/* Filtro de Faixa Etária */}
             <Form.Group className="mb-3">
               <Form.Label>Faixa Etária (Seleção múltipla)</Form.Label>

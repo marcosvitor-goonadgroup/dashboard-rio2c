@@ -5,8 +5,83 @@ import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 import { useData } from '../context/DataContext';
 import Filtros from '../components/Filtros';
 
+// Card genérico para perguntas de múltipla escolha (Q1–Q4)
+const CardDistribuicao = ({ titulo, cor, corBg, dados }) => (
+  <div className="col-md-6">
+    <div className="card border-0 shadow-sm h-100">
+      <div className="card-body">
+        <h5 className="card-title mb-1" style={{ color: cor }}>{titulo}</h5>
+        <p className="text-muted small mb-3">
+          {dados.total} resposta{dados.total !== 1 ? 's' : ''}
+          {dados.outros > 0 && ` · ${dados.outros} outro(s)`}
+        </p>
+        <div className="table-responsive">
+          <table className="table table-sm table-hover mb-0">
+            <tbody>
+              {dados.distribuicao.map(({ label, quantidade, percentual }) => (
+                <tr key={label}>
+                  <td style={{ fontSize: '0.85rem', verticalAlign: 'middle', maxWidth: '240px' }}>{label}</td>
+                  <td style={{ width: '42px', textAlign: 'right', verticalAlign: 'middle' }}>
+                    <span className="badge" style={{ backgroundColor: corBg, color: cor }}>{quantidade}</span>
+                  </td>
+                  <td style={{ width: '130px', verticalAlign: 'middle' }}>
+                    <div className="d-flex align-items-center gap-1">
+                      <div className="progress flex-grow-1" style={{ height: '14px' }}>
+                        <div
+                          className="progress-bar"
+                          style={{ width: `${percentual}%`, backgroundColor: cor }}
+                        />
+                      </div>
+                      <strong style={{ fontSize: '0.75rem', minWidth: '38px', textAlign: 'right' }}>
+                        {percentual}%
+                      </strong>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
+// Card para perguntas de escala numérica (Q5–Q6, escala 1–5)
+const CardNota = ({ titulo, subtitulo, cor, escalaMax, dados }) => (
+  <div className="col-md-6">
+    <div className="card border-0 shadow-sm h-100">
+      <div className="card-body">
+        <h5 className="card-title mb-1" style={{ color: cor }}>{titulo}</h5>
+        <p className="text-muted small mb-3">{subtitulo} · {dados.total} resposta{dados.total !== 1 ? 's' : ''}</p>
+        <div className="d-flex align-items-center gap-4">
+          <div className="text-center" style={{ minWidth: '80px' }}>
+            <div style={{ fontSize: '3rem', fontWeight: 'bold', color: cor, lineHeight: 1 }}>
+              {dados.media.toFixed(1)}
+            </div>
+            <small className="text-muted">/ {escalaMax}</small>
+          </div>
+          <div className="flex-grow-1">
+            {dados.distribuicao.map(({ nota, quantidade, percentual }) => (
+              <div key={nota} className="d-flex align-items-center gap-2 mb-1">
+                <span style={{ fontSize: '0.8rem', minWidth: '16px', fontWeight: 600 }}>{nota}</span>
+                <div className="progress flex-grow-1" style={{ height: '16px' }}>
+                  <div className="progress-bar" style={{ width: `${percentual}%`, backgroundColor: cor }} />
+                </div>
+                <span className="text-muted" style={{ fontSize: '0.75rem', minWidth: '65px' }}>
+                  {quantidade} ({percentual}%)
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
 const Dashboard = () => {
-  const { loading, error, getMetrics, getCheckInsPorAtivacao, getCheckInsPorDia, getPicosPorHorario, getFunnelData, getDistribuicaoFaixaEtaria, getCheckinsPortAtivacaoPorDia, filters, updateFilters } = useData();
+  const { loading, error, getMetrics, getCheckInsPorAtivacao, getCheckInsPorDia, getPicosPorHorario, getFunnelData, getDistribuicaoFaixaEtaria, getCheckinsPortAtivacaoPorDia, getAnalisePesquisaRio2C, filters, updateFilters } = useData();
   const [ativacaoSelecionada, setAtivacaoSelecionada] = useState(null);
   const [dataSelecionadaPicos, setDataSelecionadaPicos] = useState(null);
 
@@ -18,6 +93,9 @@ const Dashboard = () => {
 
   // Obter dados de check-ins por ativação por dia
   const dadosTabelaAtivacoes = getCheckinsPortAtivacaoPorDia();
+
+  // Obter dados da pesquisa Rio2C
+  const dadosPesquisaRio2C = getAnalisePesquisaRio2C();
 
   // Obter dados do gráfico de ativações (Top 10)
   const chartData = getCheckInsPorAtivacao().slice(0, 10);
@@ -116,7 +194,7 @@ const Dashboard = () => {
       <div className="row mb-4">
         <div className="col-12 d-flex justify-content-center">
           <div
-            className="d-flex flex-nowrap justify-content-center align-items-center gap-4 px-4 py-3"
+            className="d-flex flex-nowrap justify-content-center align-items-center gap-4 px-4 py-3 logo-panel"
             style={{
               background: 'rgba(2, 0, 64, 0.78)',
               borderRadius: '16px',
@@ -126,26 +204,24 @@ const Dashboard = () => {
             <img
               src="/images/logo_rio2c_white.svg"
               alt="Rio2C"
-              className="img-fluid"
               style={{
-                height: 'auto',
+                height: '64px',
                 width: 'auto',
                 maxWidth: '170px',
-                maxHeight: '64px',
-                objectFit: 'contain'
+                objectFit: 'contain',
+                flexShrink: 0
               }}
             />
             <img
               src="/images/minc-logo.png"
               alt="Ministério da Cultura - Governo do Brasil"
-              className="img-fluid"
               style={{
-                height: 'auto',
+                height: '64px',
                 width: 'auto',
                 maxWidth: '240px',
-                maxHeight: '64px',
                 objectFit: 'contain',
-                filter: 'brightness(0) invert(1)'
+                filter: 'brightness(0) invert(1)',
+                flexShrink: 0
               }}
             />
           </div>
@@ -173,8 +249,8 @@ const Dashboard = () => {
       )}
 
       {/* Cards de Métricas */}
-      <div className="row g-3 mb-4">
-        <div className="col-md-4">
+      <div className="row g-3 mb-4 metric-cards">
+        <div className="col-6 col-md-3">
           <div className="card border-0 shadow-sm h-100">
             <div className="card-body">
               <div className="d-flex justify-content-between align-items-center">
@@ -194,7 +270,7 @@ const Dashboard = () => {
           </div>
         </div>
 
-        <div className="col-md-4">
+        <div className="col-6 col-md-3">
           <div className="card border-0 shadow-sm h-100">
             <div className="card-body">
               <div className="d-flex justify-content-between align-items-center">
@@ -214,12 +290,33 @@ const Dashboard = () => {
           </div>
         </div>
 
-        <div className="col-md-4">
+        <div className="col-6 col-md-3">
           <div className="card border-0 shadow-sm h-100">
             <div className="card-body">
               <div className="d-flex justify-content-between align-items-center">
                 <div>
-                  <h6 className="card-subtitle mb-2 text-muted">Média Geral</h6>
+                  <h6 className="card-subtitle mb-2 text-muted">Pesquisas Realizadas</h6>
+                  <h2 className="card-title mb-0 mt-2" style={{ fontSize: '2.5rem', fontWeight: 'bold', color: '#6f42c1' }}>
+                    {dadosPesquisaRio2C?.totalRespostas ?? 0}
+                  </h2>
+                </div>
+                <div className="rounded-circle p-3" style={{ backgroundColor: 'rgba(111,66,193,0.1)' }}>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="#6f42c1" className="bi bi-clipboard2-check-fill" viewBox="0 0 16 16">
+                    <path d="M10 .5a.5.5 0 0 0-.5-.5h-3a.5.5 0 0 0-.5.5.5.5 0 0 1-.5.5.5.5 0 0 0-.5.5V2a.5.5 0 0 0 .5.5h5A.5.5 0 0 0 11 2v-.5a.5.5 0 0 0-.5-.5.5.5 0 0 1-.5-.5Z"/>
+                    <path d="M4.085 1H3.5A1.5 1.5 0 0 0 2 2.5v12A1.5 1.5 0 0 0 3.5 16h9a1.5 1.5 0 0 0 1.5-1.5v-12A1.5 1.5 0 0 0 12.5 1h-.585c.055.156.085.325.085.5V2a1.5 1.5 0 0 1-1.5 1.5h-5A1.5 1.5 0 0 1 4 2v-.5c0-.175.03-.344.085-.5Zm6.769 6.854-4 4a.5.5 0 0 1-.708 0l-2-2a.5.5 0 1 1 .708-.708L6.5 10.793l3.646-3.647a.5.5 0 0 1 .708.708Z"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="col-6 col-md-3">
+          <div className="card border-0 shadow-sm h-100">
+            <div className="card-body">
+              <div className="d-flex justify-content-between align-items-center">
+                <div>
+                  <h6 className="card-subtitle mb-2 text-muted">Avaliação das Ativações</h6>
                   <h2 className="card-title mb-0 mt-2" style={{ fontSize: '2.5rem', fontWeight: 'bold', color: '#ffc107' }}>
                     {metrics.mediaGeralAvaliacoes.toFixed(2)}
                   </h2>
@@ -236,48 +333,33 @@ const Dashboard = () => {
         </div>
       </div>
 
-      {/* Cards de Distribuição */}
+      {/* Linha 1: Distribuição por Faixa Etária | Check-ins por Dia | Visão Geral de Atividades */}
       <div className="row g-3 mb-4">
-        {/* Card de Distribuição por Faixa Etária */}
-        <div className="col-12">
+        {/* Distribuição por Faixa Etária */}
+        <div className="col-md-4">
           <div className="card border-0 shadow-sm h-100">
             <div className="card-body">
-              <h5 className="card-title mb-3">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="#6f42c1" className="bi bi-bar-chart-fill me-2" viewBox="0 0 16 16">
-                  <path d="M1 11a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1v-3zm5-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V7zm5-5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V2z"/>
-                </svg>
-                Distribuição por Faixa Etária
-              </h5>
-              <p className="text-muted small mb-3">Distribuição dos usuários por faixa etária</p>
+              <h5 className="card-title mb-1" style={{ color: '#6f42c1' }}>Distribuição por Faixa Etária</h5>
+              <p className="text-muted small mb-3">
+                {distribuicaoFaixaEtaria.reduce((s, i) => s + i.quantidade, 0)} usuário{distribuicaoFaixaEtaria.reduce((s, i) => s + i.quantidade, 0) !== 1 ? 's' : ''}
+              </p>
               <div className="table-responsive">
-                <table className="table table-sm table-hover">
-                  <thead>
-                    <tr>
-                      <th>Faixa Etária</th>
-                      <th className="text-end" style={{ width: '100px' }}>Quantidade</th>
-                      <th className="text-end">Percentual</th>
-                    </tr>
-                  </thead>
+                <table className="table table-sm table-hover mb-0">
                   <tbody>
                     {distribuicaoFaixaEtaria.map((item) => (
                       <tr key={item.faixa}>
-                        <td>{item.label}</td>
-                        <td className="text-end" style={{ width: '100px' }}>
-                          <span className="badge bg-primary">{item.quantidade}</span>
+                        <td style={{ fontSize: '0.85rem', verticalAlign: 'middle' }}>{item.label}</td>
+                        <td style={{ width: '42px', textAlign: 'right', verticalAlign: 'middle' }}>
+                          <span className="badge" style={{ backgroundColor: 'rgba(111,66,193,0.15)', color: '#6f42c1' }}>{item.quantidade}</span>
                         </td>
-                        <td className="text-end">
-                          <div className="d-flex align-items-center justify-content-end">
-                            <div className="progress me-2" style={{ width: '100px', height: '20px' }}>
-                              <div
-                                className="progress-bar bg-primary"
-                                role="progressbar"
-                                style={{ width: `${item.percentual}%` }}
-                                aria-valuenow={item.percentual}
-                                aria-valuemin="0"
-                                aria-valuemax="100"
-                              ></div>
+                        <td style={{ width: '130px', verticalAlign: 'middle' }}>
+                          <div className="d-flex align-items-center gap-1">
+                            <div className="progress flex-grow-1" style={{ height: '14px' }}>
+                              <div className="progress-bar" style={{ width: `${item.percentual}%`, backgroundColor: '#6f42c1' }} />
                             </div>
-                            <strong>{item.percentual}%</strong>
+                            <strong style={{ fontSize: '0.75rem', minWidth: '38px', textAlign: 'right' }}>
+                              {item.percentual}%
+                            </strong>
                           </div>
                         </td>
                       </tr>
@@ -288,12 +370,9 @@ const Dashboard = () => {
             </div>
           </div>
         </div>
-      </div>
 
-      {/* Linha com 2 gráficos */}
-      <div className="row mb-4">
-        {/* Gráfico de Check-ins por Dia */}
-        <div className="col-md-6">
+        {/* Check-ins por Dia */}
+        <div className="col-md-4">
           <div className="card border-0 shadow-sm h-100">
             <div className="card-body">
               <h5 className="card-title mb-2">Check-ins por Dia</h5>
@@ -301,10 +380,11 @@ const Dashboard = () => {
                 Visualize a distribuição de check-ins ao longo dos dias
               </p>
               {chartDataPorDia.length > 0 ? (
-                <ResponsiveContainer width="100%" height={300}>
+                <div className="chart-container" style={{ height: 300 }}>
+                <ResponsiveContainer width="100%" height="100%">
                   <BarChart
                     data={chartDataPorDia}
-                    margin={{ top: 5, right: 30, left: 20, bottom: 5 }}
+                    margin={{ top: 5, right: 20, left: 0, bottom: 5 }}
                   >
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis
@@ -312,9 +392,9 @@ const Dashboard = () => {
                       angle={-45}
                       textAnchor="end"
                       height={80}
-                      style={{ fontSize: '12px' }}
+                      style={{ fontSize: '11px' }}
                     />
-                    <YAxis />
+                    <YAxis style={{ fontSize: '11px' }} />
                     <Tooltip content={<CustomTooltipPorDia />} />
                     <Legend />
                     <Bar
@@ -325,6 +405,7 @@ const Dashboard = () => {
                     />
                   </BarChart>
                 </ResponsiveContainer>
+                </div>
               ) : (
                 <div className="text-center py-5">
                   <p className="text-muted">Nenhum dado disponível para exibir</p>
@@ -334,7 +415,147 @@ const Dashboard = () => {
           </div>
         </div>
 
-        {/* Gráfico de Picos de Horário */}
+        {/* Visão Geral de Atividades */}
+        <div className="col-md-4">
+          <div className="card border-0 shadow-sm h-100">
+            <div className="card-body">
+              <h5 className="card-title mb-2">Visão Geral de Atividades</h5>
+              <p className="text-muted small mb-4">
+                Total de registros por tipo de atividade
+              </p>
+              {funnelData.length > 0 ? (
+                <div className="d-flex justify-content-center align-items-center" style={{ minHeight: '300px' }}>
+                  <div style={{ width: '100%' }}>
+                    {funnelData.map((item, index) => {
+                      const adjustedWidth = Math.max(40, item.percentual);
+                      return (
+                        <div
+                          key={index}
+                          className="mb-2"
+                          style={{ width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center' }}
+                        >
+                          <div
+                            style={{
+                              width: `${adjustedWidth}%`,
+                              backgroundColor: item.cor,
+                              color: 'white',
+                              padding: '14px 16px',
+                              borderRadius: '10px',
+                              textAlign: 'center',
+                              fontSize: '13px',
+                              fontWeight: '600',
+                              boxShadow: '0 4px 6px rgba(0,0,0,0.1)',
+                              transition: 'all 0.3s ease',
+                              cursor: 'default',
+                              position: 'relative',
+                              overflow: 'hidden'
+                            }}
+                            onMouseEnter={(e) => {
+                              e.currentTarget.style.transform = 'translateY(-3px)';
+                              e.currentTarget.style.boxShadow = '0 6px 12px rgba(0,0,0,0.15)';
+                            }}
+                            onMouseLeave={(e) => {
+                              e.currentTarget.style.transform = 'translateY(0)';
+                              e.currentTarget.style.boxShadow = '0 4px 6px rgba(0,0,0,0.1)';
+                            }}
+                          >
+                            <div style={{
+                              position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
+                              background: 'linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 100%)',
+                              pointerEvents: 'none'
+                            }}></div>
+                            <div style={{ position: 'relative', zIndex: 1 }}>
+                              <div style={{ fontSize: '12px', marginBottom: '6px', opacity: 0.95 }}>{item.etapa}</div>
+                              <div style={{ fontSize: '24px', fontWeight: 'bold', letterSpacing: '1px' }}>
+                                {item.quantidade.toLocaleString('pt-BR')}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : (
+                <div className="text-center py-5">
+                  <p className="text-muted">Nenhum dado disponível para exibir</p>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Linha 2: Check-ins por Ativação (Top 10) | Picos de Horário de Check-ins */}
+      <div className="row g-3 mb-4">
+        {/* Check-ins por Ativação (Top 10) */}
+        <div className="col-md-6">
+          <div className="card border-0 shadow-sm h-100">
+            <div className="card-body">
+              <div className="d-flex justify-content-between align-items-start mb-2">
+                <div>
+                  <h5 className="card-title mb-2">Check-ins por Ativação (Top 10)</h5>
+                  <p className="text-muted small mb-0">
+                    Clique em uma barra para filtrar os dados por ativação
+                  </p>
+                </div>
+                <div className="text-end" style={{ minWidth: '120px' }}>
+                  <div style={{ fontSize: '0.7rem', color: '#6c757d', marginBottom: '2px' }}>Média Geral</div>
+                  <div className="d-flex align-items-center justify-content-end">
+                    <span style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#ffc107' }}>
+                      {metrics.mediaGeralAvaliacoes.toFixed(2)}
+                    </span>
+                    <span style={{ fontSize: '0.9rem', color: '#ffc107', marginLeft: '4px' }}>⭐</span>
+                  </div>
+                  <div style={{ fontSize: '0.65rem', color: '#adb5bd' }}>de 5.00</div>
+                </div>
+              </div>
+              {chartData.length > 0 ? (
+                <div className="chart-container" style={{ height: 400 }}>
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart
+                    data={chartData}
+                    layout="vertical"
+                    margin={{ top: 5, right: 20, left: 10, bottom: 5 }}
+                  >
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis type="number" />
+                    <YAxis
+                      type="category"
+                      dataKey="nome"
+                      width={160}
+                      style={{ fontSize: '11px' }}
+                    />
+                    <Tooltip content={<CustomTooltip />} />
+                    <Legend />
+                    <Bar
+                      dataKey="checkins"
+                      name="Check-ins"
+                      radius={[0, 8, 8, 0]}
+                      onClick={handleBarClick}
+                      cursor="pointer"
+                    >
+                      {chartData.map((entry, index) => (
+                        <Cell
+                          key={`cell-${index}`}
+                          fill={ativacaoSelecionada === null || ativacaoSelecionada === entry.id ? '#0d6efd' : '#c0c0c0'}
+                          opacity={ativacaoSelecionada === null || ativacaoSelecionada === entry.id ? 1 : 0.3}
+                        />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+                </div>
+              ) : (
+                <div className="text-center py-5">
+                  <p className="text-muted">Nenhum dado disponível para exibir</p>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Picos de Horário de Check-ins */}
         <div className="col-md-6">
           <div className="card border-0 shadow-sm h-100">
             <div className="card-body">
@@ -361,7 +582,8 @@ const Dashboard = () => {
                 </div>
               </div>
               {chartDataPicos.length > 0 ? (
-                <ResponsiveContainer width="100%" height={300}>
+                <div className="chart-container" style={{ height: 400 }}>
+                <ResponsiveContainer width="100%" height="100%">
                   <AreaChart
                     data={chartDataPicos}
                     margin={{ top: 5, right: 30, left: 20, bottom: 5 }}
@@ -394,160 +616,7 @@ const Dashboard = () => {
                     />
                   </AreaChart>
                 </ResponsiveContainer>
-              ) : (
-                <div className="text-center py-5">
-                  <p className="text-muted">Nenhum dado disponível para exibir</p>
                 </div>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Linha com Funil e Check-ins por Ativação */}
-      <div className="row mb-4">
-        {/* Gráfico de Funil de Atividades */}
-        <div className="col-md-6">
-          <div className="card border-0 shadow-sm h-100">
-            <div className="card-body">
-              <h5 className="card-title mb-2">Visão Geral de Atividades</h5>
-              <p className="text-muted small mb-4">
-                Total de registros por tipo de atividade
-              </p>
-              {funnelData.length > 0 ? (
-                <div className="d-flex justify-content-center align-items-center" style={{ minHeight: '400px' }}>
-                  <div style={{ width: '100%', maxWidth: '500px' }}>
-                    {funnelData.map((item, index) => {
-                      const widthPercent = item.percentual;
-                      const minWidth = 40; // Largura mínima em percentual para visibilidade
-                      const adjustedWidth = Math.max(minWidth, widthPercent);
-
-                      return (
-                        <div
-                          key={index}
-                          className="mb-2"
-                          style={{
-                            width: '100%',
-                            display: 'flex',
-                            justifyContent: 'center',
-                            alignItems: 'center',
-                            position: 'relative'
-                          }}
-                        >
-                          <div
-                            style={{
-                              width: `${adjustedWidth}%`,
-                              backgroundColor: item.cor,
-                              color: 'white',
-                              padding: '18px 20px',
-                              borderRadius: '10px',
-                              textAlign: 'center',
-                              fontSize: '14px',
-                              fontWeight: '600',
-                              boxShadow: '0 4px 6px rgba(0,0,0,0.1)',
-                              transition: 'all 0.3s ease',
-                              cursor: 'default',
-                              position: 'relative',
-                              overflow: 'hidden'
-                            }}
-                            onMouseEnter={(e) => {
-                              e.currentTarget.style.transform = 'translateY(-3px)';
-                              e.currentTarget.style.boxShadow = '0 6px 12px rgba(0,0,0,0.15)';
-                            }}
-                            onMouseLeave={(e) => {
-                              e.currentTarget.style.transform = 'translateY(0)';
-                              e.currentTarget.style.boxShadow = '0 4px 6px rgba(0,0,0,0.1)';
-                            }}
-                          >
-                            <div style={{
-                              position: 'absolute',
-                              top: 0,
-                              left: 0,
-                              right: 0,
-                              bottom: 0,
-                              background: 'linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 100%)',
-                              pointerEvents: 'none'
-                            }}></div>
-                            <div style={{ position: 'relative', zIndex: 1 }}>
-                              <div style={{ fontSize: '13px', marginBottom: '8px', opacity: 0.95 }}>
-                                {item.etapa}
-                              </div>
-                              <div style={{ fontSize: '28px', fontWeight: 'bold', letterSpacing: '1px' }}>
-                                {item.quantidade.toLocaleString('pt-BR')}
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              ) : (
-                <div className="text-center py-5">
-                  <p className="text-muted">Nenhum dado disponível para exibir</p>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* Gráfico de Check-ins por Ativação */}
-        <div className="col-md-6">
-          <div className="card border-0 shadow-sm h-100">
-            <div className="card-body">
-              <div className="d-flex justify-content-between align-items-start mb-2">
-                <div>
-                  <h5 className="card-title mb-2">Check-ins por Ativação (Top 10)</h5>
-                  <p className="text-muted small mb-0">
-                    Clique em uma barra para filtrar os dados por ativação
-                  </p>
-                </div>
-                {/* Média Geral de Avaliações - Minimalista */}
-                <div className="text-end" style={{ minWidth: '120px' }}>
-                  <div style={{ fontSize: '0.7rem', color: '#6c757d', marginBottom: '2px' }}>Média Geral</div>
-                  <div className="d-flex align-items-center justify-content-end">
-                    <span style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#ffc107' }}>
-                      {metrics.mediaGeralAvaliacoes.toFixed(2)}
-                    </span>
-                    <span style={{ fontSize: '0.9rem', color: '#ffc107', marginLeft: '4px' }}>⭐</span>
-                  </div>
-                  <div style={{ fontSize: '0.65rem', color: '#adb5bd' }}>de 5.00</div>
-                </div>
-              </div>
-              {chartData.length > 0 ? (
-                <ResponsiveContainer width="100%" height={400}>
-                  <BarChart
-                    data={chartData}
-                    layout="vertical"
-                    margin={{ top: 5, right: 30, left: 150, bottom: 5 }}
-                  >
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis type="number" />
-                    <YAxis
-                      type="category"
-                      dataKey="nome"
-                      width={140}
-                      style={{ fontSize: '12px' }}
-                    />
-                    <Tooltip content={<CustomTooltip />} />
-                    <Legend />
-                    <Bar
-                      dataKey="checkins"
-                      name="Check-ins"
-                      radius={[0, 8, 8, 0]}
-                      onClick={handleBarClick}
-                      cursor="pointer"
-                    >
-                      {chartData.map((entry, index) => (
-                        <Cell
-                          key={`cell-${index}`}
-                          fill={ativacaoSelecionada === null || ativacaoSelecionada === entry.id ? '#0d6efd' : '#c0c0c0'}
-                          opacity={ativacaoSelecionada === null || ativacaoSelecionada === entry.id ? 1 : 0.3}
-                        />
-                      ))}
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
               ) : (
                 <div className="text-center py-5">
                   <p className="text-muted">Nenhum dado disponível para exibir</p>
@@ -573,7 +642,7 @@ const Dashboard = () => {
 
               {dadosTabelaAtivacoes.ativacoes.length > 0 ? (
                 <div className="table-responsive">
-                  <table className="table table-hover table-bordered align-middle">
+                  <table className="table table-hover table-bordered align-middle tabela-ativacoes">
                     <thead className="table-dark">
                       <tr>
                         <th className="text-center" style={{ minWidth: '200px' }}>Ativação</th>
@@ -657,6 +726,148 @@ const Dashboard = () => {
           </div>
         </div>
       </div>
+
+      {/* ── Seção de Pesquisa Rio2C ──────────────────────────────────── */}
+      {dadosPesquisaRio2C && (
+        <>
+          {/* Divisor */}
+          <div className="row my-5">
+            <div className="col-12">
+              <hr style={{ borderColor: '#333290', borderWidth: '2px' }} />
+              <h2 className="text-center mt-4 mb-1" style={{ color: '#333290' }}>Pesquisa Rio2C</h2>
+              <p className="text-center text-muted mb-4">
+                Total de respostas: <strong>{dadosPesquisaRio2C.totalRespostas}</strong>
+              </p>
+            </div>
+          </div>
+
+          {/* Row 1 — Q1 Faixa etária + Q2 Área de atuação */}
+          <div className="row g-3 mb-4">
+            <CardDistribuicao
+              titulo="1. Qual a sua faixa etária?"
+              cor="#6f42c1"
+              corBg="rgba(111,66,193,0.1)"
+              dados={dadosPesquisaRio2C.q1}
+            />
+            <CardDistribuicao
+              titulo="2. Qual a sua principal área de atuação?"
+              cor="#0d6efd"
+              corBg="rgba(13,110,253,0.1)"
+              dados={dadosPesquisaRio2C.q2}
+            />
+          </div>
+
+          {/* Row 2 — Q3 Gênero + Q4 Motivação */}
+          <div className="row g-3 mb-4">
+            <CardDistribuicao
+              titulo="3. Com qual gênero você se identifica?"
+              cor="#20c997"
+              corBg="rgba(32,201,151,0.1)"
+              dados={dadosPesquisaRio2C.q3}
+            />
+            <CardDistribuicao
+              titulo="4. O que te motivou a visitar o estande do MinC?"
+              cor="#fd7e14"
+              corBg="rgba(253,126,20,0.1)"
+              dados={dadosPesquisaRio2C.q4}
+            />
+          </div>
+
+          {/* Row 3 — Q5 + Q6 escalas 1–5 */}
+          <div className="row g-3 mb-4">
+            <CardNota
+              titulo="5. O MinC como articulador da economia criativa"
+              subtitulo="1 – Nem um pouco → 5 – Muito!"
+              cor="#ffc107"
+              escalaMax={5}
+              dados={dadosPesquisaRio2C.q5}
+            />
+            <CardNota
+              titulo="6. O MinC na defesa da soberania cultural e acesso à cultura"
+              subtitulo="1 – Nem um pouco → 5 – Muito!"
+              cor="#ffc107"
+              escalaMax={5}
+              dados={dadosPesquisaRio2C.q6}
+            />
+          </div>
+
+          {/* Row 4 — Q7 NPS 1–10 */}
+          <div className="row g-3 mb-4">
+            <div className="col-12">
+              <div className="card border-0 shadow-sm">
+                <div className="card-body">
+                  <h5 className="card-title mb-1" style={{ color: '#198754' }}>
+                    7. De 1 a 10, quanto você recomendaria o Rio2C para conhecidos?
+                  </h5>
+                  <p className="text-muted small mb-4">Escala de 1 (não recomendaria) a 10 (recomendaria muito)</p>
+                  <div className="d-flex align-items-center gap-4 mb-4">
+                    <div className="text-center">
+                      <div style={{ fontSize: '3rem', fontWeight: 'bold', color: '#198754', lineHeight: 1 }}>
+                        {dadosPesquisaRio2C.q7.media.toFixed(1)}
+                      </div>
+                      <small className="text-muted">média / 10</small>
+                    </div>
+                    <div className="flex-grow-1">
+                      {dadosPesquisaRio2C.q7.distribuicao.map(({ nota, quantidade, percentual }) => (
+                        <div key={nota} className="d-flex align-items-center gap-2 mb-1">
+                          <span
+                            className={`badge ${nota <= 6 ? 'bg-danger' : nota <= 8 ? 'bg-warning text-dark' : 'bg-success'}`}
+                            style={{ minWidth: '28px' }}
+                          >
+                            {nota}
+                          </span>
+                          <div className="progress flex-grow-1" style={{ height: '18px' }}>
+                            <div
+                              className={`progress-bar ${nota <= 6 ? 'bg-danger' : nota <= 8 ? 'bg-warning' : 'bg-success'}`}
+                              style={{ width: `${percentual}%` }}
+                            />
+                          </div>
+                          <span className="text-muted" style={{ fontSize: '0.78rem', minWidth: '70px' }}>
+                            {quantidade} ({percentual}%)
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="d-flex gap-3 justify-content-center">
+                    <span className="badge bg-danger">1–6 Detratores</span>
+                    <span className="badge bg-warning text-dark">7–8 Neutros</span>
+                    <span className="badge bg-success">9–10 Promotores</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Row 5 — Q8 Sugestões abertas */}
+          {dadosPesquisaRio2C.q8.length > 0 && (
+            <div className="row g-3 mb-4">
+              <div className="col-12">
+                <div className="card border-0 shadow-sm">
+                  <div className="card-body">
+                    <h5 className="card-title mb-1 text-secondary">
+                      8. Sugestões, críticas ou elogios
+                    </h5>
+                    <p className="text-muted small mb-3">
+                      {dadosPesquisaRio2C.q8.length} resposta{dadosPesquisaRio2C.q8.length !== 1 ? 's' : ''}
+                    </p>
+                    <ul
+                      className="list-group list-group-flush"
+                      style={{ maxHeight: '320px', overflowY: 'auto' }}
+                    >
+                      {dadosPesquisaRio2C.q8.map((texto, i) => (
+                        <li key={i} className="list-group-item px-0 py-2 border-bottom">
+                          <span style={{ fontSize: '0.9rem' }}>{texto}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+        </>
+      )}
 
     </div>
   );
